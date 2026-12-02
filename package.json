@@ -5,7 +5,7 @@
     "start-api": "node servers/api-server.js",
     "install-terminal": "cd terminal && npm install",
     "build-ui-resume": "cd ui-resume/frontend && npm install && npm run build",
-    "vercel-build": "npm run build",
+    "vercel-build": "cd terminal && npm ci --no-audit --no-fund && npm run build && rm -rf node_modules && cd ../ui-resume/frontend && npm ci --no-audit --no-fund && npm run build && rm -rf node_modules",
     "build": "cd terminal && npm install && npm run build && cd ../ui-resume/frontend && npm install && npm run build"
   },
   "dependencies": {
