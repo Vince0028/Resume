@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://alobinresume.vercel.app/sitemap.xml
