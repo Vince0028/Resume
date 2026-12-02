@@ -8,7 +8,6 @@ import FileExplorer from './components/FileExplorer';
 import ClockPanel from './components/ClockPanel';
 import VirtualKeyboard from './components/VirtualKeyboard';
 import BinaryGlobeNetwork from './components/BinaryGlobeNetwork';
-import FingerprintScanner from './components/FingerprintScanner';
 import MatrixRain from './components/MatrixRain';
 import MemoryBlock from './components/MemoryBlock';
 import TetrisGame from './components/TetrisGame';
@@ -108,7 +107,6 @@ const App = () => {
   const [isBooting, setIsBooting] = useState(true);
   const [isProcessing, setIsProcessing] = useState(false);
   const terminalEndRef = useRef(null);
-  const [privacyOpen, setPrivacyOpen] = useState(true);
   const [networkLevel, setNetworkLevel] = useState(60);
   const [gameMode, setGameMode] = useState('none');
   const [isEasterEggActive, setIsEasterEggActive] = useState(false);
@@ -141,19 +139,6 @@ const App = () => {
         </Flicker>
       </div>
     );
-  };
-
-  const [isFingerprintVerified, setIsFingerprintVerified] = useState(false);
-
-  const handleScanComplete = () => {
-    setIsFingerprintVerified(true);
-  };
-
-  const handleAcknowledge = () => {
-    setPrivacyOpen(false);
-    setHistory([]);
-    setIsBooting(true);
-    setNetworkLevel(60);
   };
 
   useEffect(() => {
@@ -493,7 +478,12 @@ const App = () => {
     }
 
     if (lowerCmd === 'privacy') {
-      setPrivacyOpen(true);
+      setHistory(prev => [...prev, {
+        id: `privacy-${Date.now()}`,
+        type: MessageType.INFO,
+        content: 'PRIVACY_POLICY.TXT — This terminal does not collect personal data. All commands entered are processed locally or sent anonymously to the AI core for response generation. Cookies are only used for session persistence.',
+        timestamp: Date.now()
+      }]);
       setIsProcessing(false);
       return;
     }
@@ -1105,8 +1095,6 @@ const App = () => {
         backgroundSize: '30px 30px'
       }}></div>
 
-      {!privacyOpen && (
-        <>
           <div
             className={`relative z-10 w-full max-w-[1600px] min-h-full md:h-[90vh] flex flex-col md:grid md:grid-cols-12 md:grid-rows-12 gap-4 ${THEME_COLOR}`}
             style={
@@ -1302,63 +1290,6 @@ const App = () => {
               <PacmanGame onExit={() => setGameMode('none')} />
             </div>
           )}
-        </>
-      )}
-
-      {privacyOpen && (
-        <div className="absolute inset-0 z-50 flex items-center justify-center bg-black/90 backdrop-blur-sm overflow-hidden">
-          { }
-          <div className="absolute inset-0 z-0 opacity-30">
-            <MatrixRain />
-          </div>
-
-          { }
-          <div className="absolute inset-0 z-0 pointer-events-none flex flex-col 2xl:flex-row justify-between items-center px-4 2xl:px-12 py-12 2xl:py-0 opacity-40 text-indigo-500 font-mono text-[10px] sm:text-xs md:text-sm 2xl:text-xl leading-none whitespace-pre select-none origin-center">
-            <div className="block opacity-50 2xl:opacity-100">
-              {`__      __  ___   _   _    ___   _____ 
- \\ \\    / / |_ _| | \\ | |  / __| | ____|
-  \\ \\  / /   | |  |  \\| | | |    |  _|  
-   \\ \\/ /    | |  | |\\  | | |___ | |___ 
-    \\__/    |___| |_| \\_|  \\___| |_____|`}
-            </div>
-            <div className="block text-center 2xl:text-right scale-110 origin-center 2xl:origin-right opacity-50 2xl:opacity-100">
-              {`   _      _       ___    ___   ___   _   _ 
-  /_\\    | |     / _ \\  | _ ) |_ _| | \\ | |
- / _ \\   | |__  | (_) | | _ \\  | |  |  \\| |
-/_/ \\_\\  |____|  \\___/  |___/ |___| |_| \\_|`}
-            </div>
-          </div>
-
-          <div className={`w-full max-w-2xl min-h-[60vh] flex flex-col justify-between border-2 ${THEME_BORDER} bg-black/80 p-8 relative ${THEME_GLOW} z-10 backdrop-blur-md`}>
-            <h2 className="text-2xl font-bold mb-4 text-center">WELCOME TO VINCES RESUME</h2>
-            <div className="border-t border-b border-indigo-500/30 py-4 mb-4">
-              <h3 className="text-lg font-bold mb-2">PRIVACY_POLICY.TXT</h3>
-              <p className="text-sm leading-relaxed opacity-80">
-                This terminal does not collect personal data. All commands entered are processed locally or sent anonymously to the AI core for response generation.
-                <br /><br />
-                Cookies are only used for session persistence. No tracking pixels detected.
-                <br /><br />
-                System Integrity: SECURE.
-              </p>
-            </div>
-
-            <div className="mb-12 flex flex-col items-center justify-center">
-              <div className="flex flex-col items-center relative">
-                <div className="text-xs mb-2 opacity-70 uppercase tracking-widest">Biometric Scan</div>
-                <FingerprintScanner onScanComplete={handleScanComplete} isComplete={isFingerprintVerified} />
-              </div>
-            </div>
-
-            <button
-              onClick={handleAcknowledge}
-              disabled={!isFingerprintVerified}
-              className={`w-full border ${THEME_BORDER} ${isFingerprintVerified ? 'bg-indigo-500/20 hover:bg-indigo-500 hover:text-black cursor-pointer shadow-[0_0_15px_rgba(99,102,241,0.5)]' : 'opacity-50 cursor-not-allowed'} px-6 py-3 transition-all uppercase font-bold tracking-wider`}
-            >
-              {isFingerprintVerified ? 'ACKNOWLEDGE & ENTER SYSTEM' : 'VERIFICATION REQUIRED'}
-            </button>
-          </div>
-        </div>
-      )}
     </div>
   );
 };

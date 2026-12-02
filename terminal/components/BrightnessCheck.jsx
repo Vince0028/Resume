@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import MatrixRain from './MatrixRain';
 
 const BrightnessCheck = ({ onComplete }) => {
     const [brightnessLevel, setBrightnessLevel] = useState(0);
@@ -14,8 +15,28 @@ const BrightnessCheck = ({ onComplete }) => {
     }, []);
 
     return (
-        <div className="fixed inset-0 z-[100] bg-black flex flex-col items-center justify-center font-mono text-indigo-500 selection:bg-indigo-500/30">
-            <div className="max-w-md w-full p-8 border border-indigo-500/20 bg-black shadow-[0_0_50px_rgba(0,0,0,0.9)] relative overflow-hidden">
+        <div className="fixed inset-0 z-[100] bg-black flex flex-col items-center justify-center font-mono text-indigo-500 selection:bg-indigo-500/30 overflow-hidden">
+            <div className="absolute inset-0 z-0 opacity-30">
+                <MatrixRain />
+            </div>
+
+            <div className="absolute inset-0 z-0 pointer-events-none flex flex-col 2xl:flex-row justify-between items-center px-4 2xl:px-12 py-12 2xl:py-0 opacity-40 text-indigo-500 font-mono text-[10px] sm:text-xs md:text-sm 2xl:text-xl leading-none whitespace-pre select-none origin-center">
+                <div className="block opacity-50 2xl:opacity-100">
+                    {`__      __  ___   _   _    ___   _____ 
+ \\ \\    / / |_ _| | \\ | |  / __| | ____|
+  \\ \\  / /   | |  |  \\| | | |    |  _|  
+   \\ \\/ /    | |  | |\\  | | |___ | |___ 
+    \\__/    |___| |_| \\_|  \\___| |_____|`}
+                </div>
+                <div className="block text-center 2xl:text-right scale-110 origin-center 2xl:origin-right opacity-50 2xl:opacity-100">
+                    {`   _      _       ___    ___   ___   _   _ 
+  /_\\    | |     / _ \\  | _ ) |_ _| | \\ | |
+ / _ \\   | |__  | (_) | | _ \\  | |  |  \\| |
+/_/ \\_\\  |____|  \\___/  |___/ |___| |_| \\_|`}
+                </div>
+            </div>
+
+            <div className="max-w-md w-full p-8 border border-indigo-500/20 bg-black/80 backdrop-blur-md shadow-[0_0_50px_rgba(0,0,0,0.9)] relative overflow-hidden z-10">
                 <div className="absolute inset-0 pointer-events-none bg-[linear-gradient(rgba(18,16,16,0)_50%,rgba(0,0,0,0.25)_50%),linear-gradient(90deg,rgba(255,0,0,0.06),rgba(0,255,0,0.02),rgba(0,0,255,0.06))] z-10 bg-[length:100%_2px,3px_100%] animate-scanlines" />
                 <div className="relative z-20 flex flex-col items-center gap-8">
                     <h2 className="text-xl md:text-2xl font-bold tracking-wider text-center uppercase animate-pulse">
