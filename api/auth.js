@@ -1,5 +1,6 @@
 import { createClient } from '@supabase/supabase-js';
 import crypto from 'crypto';
+import { signChatToken } from './_chatToken.js';
 
 //You actually thought the api keys are here? lmao
 //You actually thought the api keys are here? lmao
@@ -34,14 +35,20 @@ function verifyPassword(password, stored) {
     const iterations = parseInt(parts[1], 10);
     const salt = parts[2];
     const hash = parts[3];
-    const derived = crypto.pbkdf2Sync(password, salt, iterations, Buffer.from(hash, 'hex').length, 'sha256').toString('hex');
-    return derived === hash;
+    const hashBuf = Buffer.from(hash, 'hex');
+    const derivedBuf = crypto.pbkdf2Sync(password, salt, iterations, hashBuf.length, 'sha256');
+    if (derivedBuf.length !== hashBuf.length) return false;
+    return crypto.timingSafeEqual(derivedBuf, hashBuf);
 }
 
 export default async function handler(req, res) {
-
-    res.setHeader('Access-Control-Allow-Credentials', true);
-    res.setHeader('Access-Control-Allow-Origin', '*');
+    const allowedOrigin = 'https://alobinresume.vercel.app';
+    const origin = req.headers.origin;
+    if (origin === allowedOrigin || (origin && /^http:\/\/localhost(:\d+)?$/.test(origin))) {
+        res.setHeader('Access-Control-Allow-Origin', origin);
+    } else {
+        res.setHeader('Access-Control-Allow-Origin', allowedOrigin);
+    }
     res.setHeader('Access-Control-Allow-Methods', 'POST,OPTIONS');
     res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
 
@@ -53,8 +60,11 @@ export default async function handler(req, res) {
     try {
         if (req.method === 'POST') {
             const { username, password } = req.body || {};
-            if (!username || !password) {
+            if (!username || !password || typeof username !== 'string' || typeof password !== 'string') {
                 return res.status(400).json({ success: false, error: 'Missing username or password' });
+            }
+            if (username.length > 40 || password.length < 6 || password.length > 128) {
+                return res.status(400).json({ success: false, error: 'Invalid username or password length' });
             }
 
 
@@ -71,7 +81,7 @@ export default async function handler(req, res) {
                     const user = rows[0];
                     const ok = verifyPassword(password, user.password_hash);
                     if (!ok) return res.status(401).json({ success: false, error: 'Invalid credentials' });
-                    return res.status(200).json({ success: true, isNewUser: false });
+                    return res.status(200).json({ success: true, isNewUser: false, token: signChatToken(username) });
                 }
 
 
@@ -82,7 +92,7 @@ export default async function handler(req, res) {
                     .select('id');
 
                 if (insertError) throw insertError;
-                return res.status(200).json({ success: true, isNewUser: true });
+                return res.status(200).json({ success: true, isNewUser: true, token: signChatToken(username) });
             } else {
 
                 if (inMemoryUsers.has(username)) {
@@ -90,12 +100,12 @@ export default async function handler(req, res) {
                     if (!verifyPassword(password, stored)) {
                         return res.status(401).json({ success: false, error: 'Invalid credentials' });
                     }
-                    return res.status(200).json({ success: true, isNewUser: false });
+                    return res.status(200).json({ success: true, isNewUser: false, token: signChatToken(username) });
                 }
 
                 const password_hash = hashPassword(password);
                 inMemoryUsers.set(username, password_hash);
-                return res.status(200).json({ success: true, isNewUser: true });
+                return res.status(200).json({ success: true, isNewUser: true, token: signChatToken(username) });
             }
         }
 

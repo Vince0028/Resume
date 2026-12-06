@@ -2,8 +2,13 @@ import { createClient } from '@supabase/supabase-js';
 import type { VercelRequest, VercelResponse } from '@vercel/node';
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
-    // CORS
-    res.setHeader('Access-Control-Allow-Origin', '*');
+    const allowedOrigin = 'https://alobinresume.vercel.app';
+    const origin = req.headers.origin;
+    if (origin === allowedOrigin || (origin && /^http:\/\/localhost(:\d+)?$/.test(origin))) {
+        res.setHeader('Access-Control-Allow-Origin', origin);
+    } else {
+        res.setHeader('Access-Control-Allow-Origin', allowedOrigin);
+    }
     res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
     res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
     if (req.method === 'OPTIONS') return res.status(200).end();
@@ -21,7 +26,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
     try {
         if (req.method === 'GET') {
-            const limit = parseInt(req.query.limit as string) || 50;
+            const limit = Math.min(Math.max(parseInt(req.query.limit as string) || 50, 1), 100);
             const { data, error } = await supabase
                 .from('livechat')
                 .select('*')
@@ -39,8 +44,11 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
         if (req.method === 'POST') {
             const { username, message } = req.body || {};
-            if (!username || !message) {
+            if (!username || !message || typeof username !== 'string' || typeof message !== 'string') {
                 return res.status(400).json({ message: 'username and message are required' });
+            }
+            if (username.trim().length > 40 || message.trim().length > 1000) {
+                return res.status(400).json({ message: 'Input exceeds maximum length' });
             }
 
             const { data, error } = await supabase

@@ -1040,19 +1040,6 @@ const App = () => {
 
   const renderLineContent = (line) => {
     const content = line.content || '';
-    const unescapeHtml = (str) => {
-      return str.replace(/&lt;/g, '<')
-        .replace(/&gt;/g, '>')
-        .replace(/&amp;/g, '&')
-        .replace(/&quot;/g, '"')
-        .replace(/&#39;/g, "'");
-    };
-
-    const looksLikeHtml = /<a\s|<div|<span|<br|<strong|<em|&lt;\/?div|&lt;a\s/.test(content);
-    if (looksLikeHtml && line.type !== MessageType.CODE) {
-      const html = looksLikeHtml && content.indexOf('&lt;') !== -1 ? unescapeHtml(content) : content;
-      return <div className={THEME_COLOR} dangerouslySetInnerHTML={{ __html: html }} />;
-    }
 
     if (line.type === MessageType.CODE) {
       return <pre className={`${THEME_COLOR} whitespace-pre-wrap font-mono text-xs md:text-sm`}>{content || ' '}</pre>;

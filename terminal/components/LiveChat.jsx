@@ -100,12 +100,18 @@ const LiveChat = ({ onExit }) => {
             });
             const body = await res.json();
             if (res.ok && body.success) {
+                if (body.token) {
+                    sessionStorage.setItem('chat_token', body.token);
+                }
                 const queued = pendingQueueRef.current.splice(0);
                 for (const content of queued) {
                     try {
                         await fetch('/api/chat', {
                             method: 'POST',
-                            headers: { 'Content-Type': 'application/json' },
+                            headers: {
+                                'Content-Type': 'application/json',
+                                ...(body.token ? { Authorization: `Bearer ${body.token}` } : {}),
+                            },
                             body: JSON.stringify({ username: chosen, content }),
                         });
                     } catch (err) {
@@ -135,9 +141,13 @@ const LiveChat = ({ onExit }) => {
         setMessages((L) => [...L, tempMsg]);
         if (authPending) { pendingQueueRef.current.push(content); return; }
         try {
+            const token = sessionStorage.getItem('chat_token');
             await fetch('/api/chat', {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
+                headers: {
+                    'Content-Type': 'application/json',
+                    ...(token ? { Authorization: `Bearer ${token}` } : {}),
+                },
                 body: JSON.stringify({ username, content }),
             });
         } catch (error) {

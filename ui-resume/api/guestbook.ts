@@ -2,8 +2,13 @@ import { createClient } from '@supabase/supabase-js';
 import type { VercelRequest, VercelResponse } from '@vercel/node';
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
-    // CORS
-    res.setHeader('Access-Control-Allow-Origin', '*');
+    const allowedOrigin = 'https://alobinresume.vercel.app';
+    const origin = req.headers.origin;
+    if (origin === allowedOrigin || (origin && /^http:\/\/localhost(:\d+)?$/.test(origin))) {
+        res.setHeader('Access-Control-Allow-Origin', origin);
+    } else {
+        res.setHeader('Access-Control-Allow-Origin', allowedOrigin);
+    }
     res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
     res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
     if (req.method === 'OPTIONS') return res.status(200).end();
@@ -37,8 +42,11 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
         if (req.method === 'POST') {
             const { name, comment } = req.body || {};
-            if (!name || !comment) {
+            if (!name || !comment || typeof name !== 'string' || typeof comment !== 'string') {
                 return res.status(400).json({ message: 'name and comment are required' });
+            }
+            if (name.trim().length > 80 || comment.trim().length > 1000) {
+                return res.status(400).json({ message: 'Input exceeds maximum length' });
             }
 
             const { data, error } = await supabase

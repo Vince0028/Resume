@@ -11,14 +11,15 @@ if (supabaseUrl && supabaseKey) {
 }
 
 export default async function handler(req, res) {
-    // CORS headers
-    res.setHeader('Access-Control-Allow-Credentials', true);
-    res.setHeader('Access-Control-Allow-Origin', '*');
+    const allowedOrigin = 'https://alobinresume.vercel.app';
+    const origin = req.headers.origin;
+    if (origin === allowedOrigin || (origin && /^http:\/\/localhost(:\d+)?$/.test(origin))) {
+        res.setHeader('Access-Control-Allow-Origin', origin);
+    } else {
+        res.setHeader('Access-Control-Allow-Origin', allowedOrigin);
+    }
     res.setHeader('Access-Control-Allow-Methods', 'GET,OPTIONS,POST');
-    res.setHeader(
-        'Access-Control-Allow-Headers',
-        'X-CSRF-Token, X-Requested-With, Accept, Accept-Version, Content-Length, Content-MD5, Content-Type, Date, X-Api-Version'
-    );
+    res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
 
     if (req.method === 'OPTIONS') {
         res.status(200).end();
@@ -26,10 +27,18 @@ export default async function handler(req, res) {
     }
 
     if (req.method === 'POST') {
-        const { name, email, message } = req.body;
+        const { name, email, message } = req.body || {};
 
-        if (!name || !message) {
+        if (!name || !message || typeof name !== 'string' || typeof message !== 'string') {
             return res.status(400).json({ error: 'Missing name or message' });
+        }
+        if (name.trim().length > 80 || message.trim().length > 1000) {
+            return res.status(400).json({ error: 'Input exceeds maximum length' });
+        }
+        if (email !== undefined && email !== null && email !== '') {
+            if (typeof email !== 'string' || email.length > 120 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+                return res.status(400).json({ error: 'Invalid email format' });
+            }
         }
 
         if (!supabase) {
@@ -85,7 +94,7 @@ export default async function handler(req, res) {
         try {
             const { data, error } = await supabase
                 .from('ui_guestbook')
-                .select('*')
+                .select('id, name, message, created_at')
                 .order('created_at', { ascending: false })
                 .limit(50);
 

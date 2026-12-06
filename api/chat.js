@@ -1,4 +1,5 @@
 import { createClient } from '@supabase/supabase-js';
+import { verifyChatToken } from './_chatToken.js';
 
 //You actually thought the api keys are here? lmao
 //You actually thought the api keys are here? lmao
@@ -29,14 +30,15 @@ const inMemoryStore = {
 };
 
 export default async function handler(req, res) {
-
-    res.setHeader('Access-Control-Allow-Credentials', true);
-    res.setHeader('Access-Control-Allow-Origin', '*');
-    res.setHeader('Access-Control-Allow-Methods', 'GET,OPTIONS,PATCH,DELETE,POST,PUT');
-    res.setHeader(
-        'Access-Control-Allow-Headers',
-        'X-CSRF-Token, X-Requested-With, Accept, Accept-Version, Content-Length, Content-MD5, Content-Type, Date, X-Api-Version'
-    );
+    const allowedOrigin = 'https://alobinresume.vercel.app';
+    const origin = req.headers.origin;
+    if (origin === allowedOrigin || (origin && /^http:\/\/localhost(:\d+)?$/.test(origin))) {
+        res.setHeader('Access-Control-Allow-Origin', origin);
+    } else {
+        res.setHeader('Access-Control-Allow-Origin', allowedOrigin);
+    }
+    res.setHeader('Access-Control-Allow-Methods', 'GET,OPTIONS,POST,PUT');
+    res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
 
     if (req.method === 'OPTIONS') {
         res.status(200).end();
@@ -64,10 +66,19 @@ export default async function handler(req, res) {
 
 
         if (req.method === 'POST') {
-            const { username, content } = req.body;
+            const { username, content } = req.body || {};
 
-            if (!username || !content) {
+            if (!username || !content || typeof username !== 'string' || typeof content !== 'string') {
                 return res.status(400).json({ error: 'Missing username or content' });
+            }
+            if (username.length > 40 || content.length > 1000) {
+                return res.status(400).json({ error: 'Input exceeds maximum length' });
+            }
+
+            const authHeader = req.headers.authorization || '';
+            const bearerToken = authHeader.startsWith('Bearer ') ? authHeader.slice(7) : null;
+            if (!verifyChatToken(bearerToken, username)) {
+                return res.status(401).json({ error: 'Unauthorized: invalid or expired chat session.' });
             }
 
 
