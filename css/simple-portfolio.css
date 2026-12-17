@@ -1058,6 +1058,25 @@ body.dark-mode .theme-btn {
     max-width: none;
 }
 
+.skill-icons.ai-skill-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 5.5px;
+}
+
+.ai-icons-inline {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 5.5px;
+}
+
+.ai-icons-inline img {
+    height: 32px;
+    width: 32px;
+}
+
 /* Tech Stack Categories */
 .tech-category {
     margin-bottom: 20px;
