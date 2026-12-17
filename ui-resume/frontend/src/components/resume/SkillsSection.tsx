@@ -44,6 +44,16 @@ const skillCategories = [
     ],
   },
   {
+    label: 'AI Tools',
+    skills: [
+      { name: 'Claude', logo: 'claude', color: '#D97757' },
+      { name: 'Gemini', logo: 'googlegemini', color: '#8E75B2' },
+      { name: 'ChatGPT', logo: 'openai', color: '#10A37F' },
+      { name: 'Antigravity', logo: 'antigravity', color: '#1A73E8', customIcon: './images/ai/antigravity.svg' },
+      { name: 'GitHub Copilot', logo: 'githubcopilot', color: '#24292F' },
+    ],
+  },
+  {
     label: 'Hardware & IoT Prototyping',
     skills: [
       { name: 'Arduino', logo: 'arduino', color: '#00979D' },
@@ -134,12 +144,22 @@ const SkillsSection = ({ className = "", isDarkMode = true, isTransition = false
                         <div className="absolute bottom-0 right-0 w-2 h-2 border-b border-r border-primary/20" />
 
                         {/* GPRM logo */}
-                        <img
-                          src={`https://img.shields.io/badge/${encodeURIComponent(skill.name)}-${skill.color.replace('#', '')}?style=for-the-badge&logo=${skill.logo}&logoColor=white`}
-                          alt={skill.name}
-                          className="h-7 rounded-sm"
-                          loading="lazy"
-                        />
+                        {'customIcon' in skill && skill.customIcon ? (
+                          <div
+                            className="h-7 px-3 rounded-sm text-white font-bold text-[11px] tracking-wider uppercase flex items-center gap-2"
+                            style={{ backgroundColor: skill.color }}
+                          >
+                            <img src={skill.customIcon} alt="" className="w-4 h-4 rounded-sm" loading="lazy" />
+                            <span>{skill.name}</span>
+                          </div>
+                        ) : (
+                          <img
+                            src={`https://img.shields.io/badge/${encodeURIComponent(skill.name)}-${skill.color.replace('#', '')}?style=for-the-badge&logo=${skill.logo}&logoColor=white`}
+                            alt={skill.name}
+                            className="h-7 rounded-sm"
+                            loading="lazy"
+                          />
+                        )}
 
                         {/* Glow bar on hover */}
                         {hoveredSkill === skill.name && (
